@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDET Interview Coach — Sakthi Madhu</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --surface3: #22222f;
+    --accent: #7c6af7;
+    --accent2: #a594f9;
+    --accent-glow: rgba(124,106,247,0.15);
+    --green: #3ecf8e;
+    --green-bg: rgba(62,207,142,0.08);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.08);
+    --red: #f87171;
+    --red-bg: rgba(248,113,113,0.08);
+    --blue: #60a5fa;
+    --blue-bg: rgba(96,165,250,0.08);
+    --text: #e8e6f0;
+    --text2: #9896aa;
+    --text3: #5a5870;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,106,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,106,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-orb {
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,106,247,0.08) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none; z-index: 0;
+  }
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    position: relative; z-index: 1;
+  }
+  .header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 2.5rem; padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-left h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; font-weight: 400; color: var(--text); line-height: 1.2;
+  }
+  .header-left h1 span { color: var(--accent2); font-style: italic; }
+  .header-left p {
+    font-size: 13px; color: var(--text2); margin-top: 6px;
+    font-family: 'DM Mono', monospace; letter-spacing: 0.02em;
+  }
+  .badge-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px; padding: 3px 10px; border-radius: 20px;
+    border: 1px solid var(--border2); color: var(--text2);
+    font-family: 'DM Mono', monospace;
+  }
+  .badge.active-badge {
+    background: var(--accent-glow); border-color: var(--accent); color: var(--accent2);
+  }
+
+  /* mic permission banner */
+  .mic-banner {
+    background: rgba(124,106,247,0.1);
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-bottom: 1.25rem;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent2);
+    display: flex; align-items: center; gap: 10px;
+    line-height: 1.6;
+  }
+  .mic-banner span { font-size: 18px; }
+
+  .no-support {
+    background: var(--amber-bg);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px; color: var(--amber);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 1rem; display: none;
+  }
+
+  .cat-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .cat-btn {
+    font-size: 12px; padding: 6px 14px; border-radius: 20px;
+    border: 1px solid var(--border2); background: transparent; color: var(--text2);
+    cursor: pointer; font-family: 'Syne', sans-serif; transition: all 0.2s; letter-spacing: 0.01em;
+  }
+  .cat-btn:hover { border-color: var(--accent); color: var(--accent2); }
+  .cat-btn.on { background: var(--accent-glow); border-color: var(--accent); color: var(--accent2); font-weight: 600; }
+
+  .q-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem;
+  }
+  .q-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .q-tag {
+    font-size: 11px; font-family: 'DM Mono', monospace;
+    padding: 4px 12px; border-radius: 20px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .tag-hr    { background: var(--green-bg);  color: var(--green); border: 1px solid rgba(62,207,142,0.2); }
+  .tag-auto  { background: var(--blue-bg);   color: var(--blue);  border: 1px solid rgba(96,165,250,0.2); }
+  .tag-api   { background: var(--amber-bg);  color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+  .tag-aws   { background: var(--red-bg);    color: var(--red);   border: 1px solid rgba(248,113,113,0.2); }
+  .tag-scene { background: var(--accent-glow); color: var(--accent2); border: 1px solid rgba(124,106,247,0.2); }
+  .q-num { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--text3); }
+  .q-text { font-size: 17px; line-height: 1.65; color: var(--text); margin-bottom: 10px; font-weight: 600; }
+  .q-hint {
+    font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace;
+    line-height: 1.6; border-left: 2px solid var(--border2); padding-left: 10px; margin-bottom: 1.25rem;
+  }
+
+  .voice-section {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1rem;
+  }
+  .voice-label {
+    font-size: 12px; font-family: 'DM Mono', monospace; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px;
+  }
+  .voice-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .mic-btn {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 2px solid var(--border2); background: var(--surface3); color: var(--text2);
+    cursor: pointer; font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .mic-btn:hover { border-color: var(--accent); color: var(--accent2); }
+  .mic-btn.recording {
+    background: rgba(248,113,113,0.15); border-color: var(--red); color: var(--red);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(248,113,113,0.3); }
+    50% { box-shadow: 0 0 0 10px rgba(248,113,113,0); }
+  }
+  .voice-status { font-size: 13px; color: var(--text2); font-family: 'DM Mono', monospace; flex: 1; }
+  .voice-status.rec { color: var(--red); }
+
+  .transcript-box {
+    width: 100%; min-height: 90px;
+    background: var(--surface3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    color: var(--text); font-size: 14px; font-family: 'Syne', sans-serif;
+    line-height: 1.7; resize: vertical; margin-top: 12px;
+    outline: none; transition: border 0.2s;
+  }
+  .transcript-box:focus { border-color: var(--accent); }
+  .transcript-box::placeholder { color: var(--text3); }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 1rem; flex-wrap: wrap; }
+  .btn {
+    padding: 9px 20px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border2); background: transparent; color: var(--text2);
+    font-size: 13px; font-family: 'Syne', sans-serif; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: all 0.2s; font-weight: 600;
+  }
+  .btn:hover { background: var(--surface2); color: var(--text); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-accent { background: var(--accent-glow); border-color: var(--accent); color: var(--accent2); }
+  .btn-accent:hover { background: rgba(124,106,247,0.25); color: var(--accent2); }
+
+  .feedback-wrap { display: none; margin-top: 1rem; }
+  .feedback-wrap.show { display: block; }
+  .fb-card {
+    border-radius: var(--radius-sm); padding: 1rem 1.2rem;
+    margin-bottom: 10px; border: 1px solid;
+  }
+  .fb-card.wrong  { background: var(--amber-bg); border-color: rgba(245,158,11,0.2); }
+  .fb-card.correct { background: var(--blue-bg); border-color: rgba(96,165,250,0.2); }
+  .fb-label {
+    font-size: 11px; font-family: 'DM Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.07em; font-weight: 500; margin-bottom: 8px;
+  }
+  .fb-card.wrong .fb-label  { color: var(--amber); }
+  .fb-card.correct .fb-label { color: var(--blue); }
+  .fb-text { font-size: 14px; line-height: 1.75; color: var(--text); }
+
+  .nav-row {
+    display: flex; align-items: center; justify-content: space-between; margin-top: 1.25rem;
+  }
+  .nav-btn {
+    padding: 8px 18px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border2); background: transparent; color: var(--text2);
+    font-size: 13px; font-family: 'Syne', sans-serif; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; transition: all 0.2s; font-weight: 600;
+  }
+  .nav-btn:hover { background: var(--surface2); color: var(--text); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .progress-info { text-align: center; }
+  .progress-num { font-size: 14px; font-family: 'DM Mono', monospace; color: var(--text2); }
+  .progress-bar-wrap {
+    width: 120px; height: 3px; background: var(--surface3);
+    border-radius: 2px; margin: 6px auto 0; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s;
+  }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid var(--border2); border-top-color: var(--accent2);
+    border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .footer-note {
+    margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border);
+    font-size: 12px; font-family: 'DM Mono', monospace; color: var(--text3);
+    text-align: center; line-height: 1.8;
+  }
+  @media (max-width: 600px) {
+    .header { flex-direction: column; gap: 1rem; }
+    .header-left h1 { font-size: 1.5rem; }
+    .q-text { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="glow-orb"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>SDET Interview <span>Coach</span></h1>
+      <p>// Sakthi Madhu &middot; Voice-to-text &middot; AI correction</p>
+      <div class="badge-row">
+        <span class="badge active-badge">Playwright &middot; Java</span>
+        <span class="badge active-badge">Selenium &middot; TestNG</span>
+        <span class="badge">Jenkins &middot; AWS</span>
+        <span class="badge">ISTQB Certified</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mic permission tip shown always -->
+  <div class="mic-banner" id="micBanner">
+    <span>🎙</span>
+    <div>
+      <strong>Allow microphone access</strong> when Chrome asks — required for voice-to-text.<br>
+      If you see a red lock icon in the address bar, click it and enable Microphone.
+    </div>
+  </div>
+
+  <div class="no-support" id="noSupport">
+    ⚠ Speech recognition is not supported in this browser. Please open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>. You can still type your answer manually.
+  </div>
+
+  <div class="cat-row" id="catRow">
+    <button class="cat-btn on" data-cat="all">All questions</button>
+    <button class="cat-btn" data-cat="hr">HR / Behavioural</button>
+    <button class="cat-btn" data-cat="auto">Automation</button>
+    <button class="cat-btn" data-cat="api">API &amp; DB</button>
+    <button class="cat-btn" data-cat="aws">AWS &amp; CI/CD</button>
+    <button class="cat-btn" data-cat="scene">Scenario</button>
+  </div>
+
+  <div id="qArea"></div>
+
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn" onclick="go(-1)">&#8592; Prev</button>
+    <div class="progress-info">
+      <div class="progress-num" id="progNum"></div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progBar"></div>
+      </div>
+    </div>
+    <button class="nav-btn" id="nextBtn" onclick="go(1)">Next &#8594;</button>
+  </div>
+
+  <div class="footer-note">
+    Speak your answer &rarr; AI transcribes &rarr; AI corrects grammar &amp; adds missing SDET keywords<br>
+    Built from Sakthi Madhu's resume &middot; Powered by Claude Sonnet
+  </div>
+
+</div>
+
+<script>
+const ANTHROPIC_API_KEY = "YOUR_API_KEY_HERE";
+
+const ALL_Q = [
+  { cat:"hr",    tag:"HR / Behavioural", tc:"tag-hr",    q:"Tell me about yourself and your journey as an SDET.", hint:"Cover: 4+ years, Playwright Java, Selenium, SRS & Arcades projects at Expleo, ISTQB cert, Life Sciences domain.", ideal:"4+ years SDET | Playwright Java | Selenium TestNG | SRS Arcades projects | Expleo | ISTQB | regulatory domain" },
+  { cat:"hr",    tag:"HR / Behavioural", tc:"tag-hr",    q:"You reduced manual regression time by 35%. Explain exactly how you achieved that.", hint:"Mention: 80+ Playwright scripts, POM structure, reusable utilities, ConfigManager.java, thread-safe setup, Jenkins trigger.", ideal:"80+ scripts | POM | utility classes | ConfigManager.java | thread-safe | Jenkins CI | 35% reduction" },
+  { cat:"hr",    tag:"HR / Behavioural", tc:"tag-hr",    q:"How do you prioritise which test cases to automate vs keep manual?", hint:"Risk-based approach: regression frequency, UI stability, ROI of automation vs manual effort.", ideal:"Risk-based | regression value | stable UI | flaky or low-frequency → manual | ROI thinking" },
+  { cat:"auto",  tag:"Automation",       tc:"tag-auto",  q:"Explain your Playwright framework architecture for the SRS project.", hint:"Page classes, base class, utility helpers, ConfigManager, TestNG listeners, Allure annotations, thread-safe setup.", ideal:"Page classes | base class | ConfigManager.java | TestNG | Allure | reusable utilities | thread-safe" },
+  { cat:"auto",  tag:"Automation",       tc:"tag-auto",  q:"What is the difference between Playwright and Selenium? Why did you use Playwright for SRS?", hint:"Auto-wait, parallel execution, built-in tracing, faster, no need for explicit waits — vs Selenium's maturity.", ideal:"Auto-wait | parallel | tracing | faster | reliable | no explicit waits | modern web apps" },
+  { cat:"auto",  tag:"Automation",       tc:"tag-auto",  q:"How did you implement thread-safe WebDriver setup in Playwright?", hint:"ThreadLocal, parallel execution in TestNG, avoiding shared state between threads.", ideal:"ThreadLocal | parallel TestNG | no shared state | each thread gets its own browser context" },
+  { cat:"auto",  tag:"Automation",       tc:"tag-auto",  q:"How do you handle flaky tests in your automation suite?", hint:"Auto-wait, retry logic, stable locators, avoid Thread.sleep, isolated test data, consistent CI env.", ideal:"Auto-wait | retry | stable locators | no Thread.sleep | isolated data | consistent CI environment" },
+  { cat:"api",   tag:"API & DB",         tc:"tag-api",   q:"How did you use Rest Assured for API testing? Give a specific example.", hint:"given/when/then structure, endpoint, headers, request body, assert status code, JSON path assertion.", ideal:"given/when/then | endpoint | headers | body | status code | JSON path | test data setup" },
+  { cat:"api",   tag:"API & DB",         tc:"tag-api",   q:"You validated Source-to-Target data mapping across 3 systems. How did you approach that with SQL?", hint:"Pull source records, compare target DB fields, 50+ data flows, null/mismatch handling, MySQL queries.", ideal:"Source query | target query | compare fields | 50+ flows | null check | mismatch logging | MySQL" },
+  { cat:"api",   tag:"API & DB",         tc:"tag-api",   q:"What kind of SQL queries did you write for backend data validation? Give an example.", hint:"SELECT with JOINs, WHERE filters, COUNT verification, expected vs actual comparison, regulatory fields (SAEs, AEs).", ideal:"SELECT JOIN | WHERE | COUNT | expected vs actual | SAE/AE/SARs fields | regulatory compliance" },
+  { cat:"aws",   tag:"AWS & CI/CD",      tc:"tag-aws",   q:"How did you use AWS CloudWatch for monitoring in the Arcades project?", hint:"Log groups, log streams, error pattern monitoring, verifying test-run behaviour from cloud logs, alerts.", ideal:"Log groups | log streams | error patterns | monitoring | alerts | application behaviour" },
+  { cat:"aws",   tag:"AWS & CI/CD",      tc:"tag-aws",   q:"Describe how you created and managed the Jenkins CI/CD pipeline for your test suite.", hint:"Jenkinsfile stages, SCM trigger, Maven build, TestNG execution, Allure report publishing, failure notifications.", ideal:"Jenkinsfile | stages | SCM trigger | Maven | TestNG | Allure publish | failure notifications" },
+  { cat:"aws",   tag:"AWS & CI/CD",      tc:"tag-aws",   q:"How did you verify file storage in AWS S3 during Arcades testing?", hint:"File existence, file name/size validation, content comparison, S3 bucket verification via console or SDK.", ideal:"File existence | name validation | size check | content comparison | S3 bucket | console or SDK" },
+  { cat:"scene", tag:"Scenario",         tc:"tag-scene", q:"Your suite had 90% pass rate but a critical bug still reached production. What went wrong?", hint:"Coverage gaps, edge cases not automated, environment differences, missing negative tests, data variations.", ideal:"Coverage gap | edge cases | env mismatch | negative tests | risk review | exploratory testing" },
+  { cat:"scene", tag:"Scenario",         tc:"tag-scene", q:"A test fails in Jenkins CI but passes locally. How do you debug it?", hint:"Headless vs headed mode, CI env config, test data dependency, timing issues, CI logs, ConfigManager differences.", ideal:"Headless mode | CI env config | test data | timing | logs | ConfigManager | consistent environment" },
+  { cat:"scene", tag:"Scenario",         tc:"tag-scene", q:"The SRS project had regulatory compliance requirements. How did you ensure test coverage met those?", hint:"RTM (Requirement Traceability Matrix), mapping test cases to user stories, stakeholder review, sprint review cycles.", ideal:"RTM | traceability | user story mapping | stakeholder review | regulatory acceptance criteria" },
+];
+
+let filtered = [...ALL_Q];
+let idx = 0;
+let recognition = null;
+let isRecording = false;
+let interimText = "";
+let permissionGranted = false;
+
+function filterCat(cat) {
+  filtered = cat === "all" ? [...ALL_Q] : ALL_Q.filter(q => q.cat === cat);
+  idx = 0;
+  render();
+}
+
+document.getElementById("catRow").addEventListener("click", e => {
+  if (!e.target.matches(".cat-btn")) return;
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("on"));
+  e.target.classList.add("on");
+  filterCat(e.target.dataset.cat);
+});
+
+function go(dir) {
+  stopRecording();
+  idx = Math.max(0, Math.min(filtered.length - 1, idx + dir));
+  render();
+}
+
+function render() {
+  const q = filtered[idx];
+  document.getElementById("progNum").textContent = (idx+1) + " / " + filtered.length;
+  document.getElementById("progBar").style.width = (((idx+1)/filtered.length)*100) + "%";
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("nextBtn").disabled = idx === filtered.length - 1;
+
+  document.getElementById("qArea").innerHTML =
+    '<div class="q-card">' +
+      '<div class="q-top">' +
+        '<span class="q-tag ' + q.tc + '">' + q.tag + '</span>' +
+        '<span class="q-num">Q' + (idx+1) + '</span>' +
+      '</div>' +
+      '<p class="q-text">' + q.q + '</p>' +
+      '<p class="q-hint">Hint: ' + q.hint + '</p>' +
+      '<div class="voice-section">' +
+        '<div class="voice-label">Your answer</div>' +
+        '<div class="voice-controls">' +
+          '<button class="mic-btn" id="micBtn" onclick="toggleRecording()" title="Click to start/stop recording">&#127908;</button>' +
+          '<span class="voice-status" id="voiceStatus">Click mic to start speaking</span>' +
+        '</div>' +
+        '<textarea class="transcript-box" id="transcriptBox" placeholder="Your spoken answer will appear here automatically. You can also type or edit directly..."></textarea>' +
+      '</div>' +
+      '<div class="btn-row">' +
+        '<button class="btn btn-accent" id="feedbackBtn" onclick="getFeedback()">&#10022; Get AI correction</button>' +
+        '<button class="btn" onclick="clearAll()">&#8635; Clear</button>' +
+      '</div>' +
+      '<div class="feedback-wrap" id="feedbackWrap"></div>' +
+    '</div>';
+
+  setupRecognition();
+}
+
+function setupRecognition() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById("noSupport").style.display = "block";
+    return;
+  }
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = "en-IN";
+
+  recognition.onstart = function() {
+    permissionGranted = true;
+    var banner = document.getElementById("micBanner");
+    if (banner) banner.style.display = "none";
+  };
+
+  recognition.onresult = function(e) {
+    var interim = "";
+    var final = "";
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) {
+        final += e.results[i][0].transcript + " ";
+      } else {
+        interim += e.results[i][0].transcript;
+      }
+    }
+    var box = document.getElementById("transcriptBox");
+    if (box) {
+      if (final) interimText += final;
+      box.value = interimText + interim;
+    }
+  };
+
+  recognition.onerror = function(e) {
+    var st = document.getElementById("voiceStatus");
+    var mb = document.getElementById("micBtn");
+    isRecording = false;
+    if (mb) { mb.classList.remove("recording"); mb.innerHTML = "&#127908;"; }
+
+    if (e.error === "not-allowed" || e.error === "permission-denied") {
+      if (st) st.textContent = "Microphone blocked. Click the lock icon in address bar > allow Microphone > refresh page.";
+    } else if (e.error === "network") {
+      if (st) st.textContent = "Network error. Make sure you are online (GitHub Pages requires internet for speech API).";
+    } else {
+      if (st) st.textContent = "Mic error: " + e.error + ". Try clicking mic again.";
+    }
+  };
+
+  recognition.onend = function() {
+    if (isRecording) {
+      try { recognition.start(); } catch(err) {}
+    }
+  };
+}
+
+function toggleRecording() {
+  if (isRecording) stopRecording();
+  else startRecording();
+}
+
+function startRecording() {
+  if (!recognition) { setupRecognition(); }
+  if (!recognition) return;
+  interimText = document.getElementById("transcriptBox").value;
+  isRecording = true;
+  var mb = document.getElementById("micBtn");
+  var st = document.getElementById("voiceStatus");
+  if (mb) { mb.classList.add("recording"); mb.innerHTML = "&#9209;"; }
+  if (st) { st.textContent = "Recording... speak now"; st.classList.add("rec"); }
+  try {
+    recognition.start();
+  } catch(err) {
+    isRecording = false;
+    if (mb) { mb.classList.remove("recording"); mb.innerHTML = "&#127908;"; }
+    if (st) st.textContent = "Could not start mic. Try clicking again.";
+  }
+}
+
+function stopRecording() {
+  if (!recognition || !isRecording) return;
+  isRecording = false;
+  try { recognition.stop(); } catch(err) {}
+  var mb = document.getElementById("micBtn");
+  var st = document.getElementById("voiceStatus");
+  if (mb) { mb.classList.remove("recording"); mb.innerHTML = "&#127908;"; }
+  if (st) { st.textContent = "Stopped. Edit if needed, then click Get AI correction."; st.classList.remove("rec"); }
+}
+
+function clearAll() {
+  stopRecording();
+  interimText = "";
+  var box = document.getElementById("transcriptBox");
+  var fw = document.getElementById("feedbackWrap");
+  var st = document.getElementById("voiceStatus");
+  if (box) box.value = "";
+  if (fw) { fw.classList.remove("show"); fw.innerHTML = ""; }
+  if (st) { st.textContent = "Click mic to start speaking"; st.classList.remove("rec"); }
+}
+
+async function getFeedback() {
+  var answer = (document.getElementById("transcriptBox").value || "").trim();
+  if (!answer) { alert("Please speak or type your answer first."); return; }
+
+  var q = filtered[idx];
+  var btn = document.getElementById("feedbackBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Analysing...';
+
+  var fw = document.getElementById("feedbackWrap");
+  fw.classList.remove("show");
+  fw.innerHTML = "";
+
+  var prompt =
+    "You are an expert SDET interview coach correcting answers for Sakthi Madhu — 4+ years experience, Playwright (Java), Selenium, TestNG, Jenkins CI/CD, AWS (S3, EC2, CloudWatch), REST Assured, MySQL, ISTQB certified. Projects: SRS (Safety Reporting System) and Arcades at Expleo.\n\n" +
+    "Interview question: \"" + q.q + "\"\n" +
+    "Key technical points the answer should cover: " + q.ideal + "\n" +
+    "Candidate's spoken answer (may have grammar issues or missing technical terms): \"" + answer + "\"\n\n" +
+    "Provide feedback in EXACTLY this format:\n\n" +
+    "WHAT WAS WRONG:\n" +
+    "[List 3-4 specific issues: grammar errors, missing SDET keywords, vague phrases, incomplete points. Be specific. Example: 'Said the tool instead of Playwright' or 'Did not mention Jenkins integration'.]\n\n" +
+    "CORRECTED ANSWER:\n" +
+    "[Write a polished professional version in 5-7 natural sentences. Use their own ideas but fix all grammar, add missing SDET keywords, make it structured and confident. Sound like a senior SDET, not robotic.]\n\n" +
+    "Only these two sections. Keep it concise and practical.";
+
+  try {
+    var res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-allow-browser": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 900,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    var data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    var text = data.content.map(function(c) { return c.text || ""; }).join("\n");
+    showFeedback(text);
+  } catch(err) {
+    fw.innerHTML = '<div class="fb-card wrong"><div class="fb-label">Error</div><div class="fb-text">Could not reach AI. Make sure your API key is set and you are online.<br><small>' + err.message + '</small></div></div>';
+    fw.classList.add("show");
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = "&#10022; Get AI correction";
+}
+
+function showFeedback(text) {
+  var fw = document.getElementById("feedbackWrap");
+  var wrongMatch = text.match(/WHAT WAS WRONG[:\s]*([\s\S]*?)(?=CORRECTED ANSWER:|$)/);
+  var correctMatch = text.match(/CORRECTED ANSWER[:\s]*([\s\S]*)$/);
+  var wrong = wrongMatch ? wrongMatch[1].trim() : "";
+  var correct = correctMatch ? correctMatch[1].trim() : "";
+  var html = "";
+  if (wrong) {
+    html += '<div class="fb-card wrong"><div class="fb-label">&#9888; What was wrong / missing</div><div class="fb-text">' + wrong.replace(/\n/g, "<br>") + '</div></div>';
+  }
+  if (correct) {
+    html += '<div class="fb-card correct"><div class="fb-label">&#10003; Corrected answer</div><div class="fb-text">' + correct.replace(/\n/g, "<br>") + '</div></div>';
+  }
+  if (!html) {
+    html = '<div class="fb-card correct"><div class="fb-label">AI Feedback</div><div class="fb-text">' + text.replace(/\n/g, "<br>") + '</div></div>';
+  }
+  fw.innerHTML = html;
+  fw.classList.add("show");
+  fw.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// Check browser support on load
+window.onload = function() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById("noSupport").style.display = "block";
+    document.getElementById("micBanner").style.display = "none";
+  }
+  render();
+};
+</script>
+</body>
+</html>
